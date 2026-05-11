@@ -1,0 +1,290 @@
+
+<h2 class="sr-only">Interactive 4-day strength training plan with exercise tracking, rest timers, and weekly schedule</h2>
+
+<style>
+:root {
+  --gold: #C4956A; --gold-light: #F5E8D8; --gold-dark: #8A5C30;
+  --sage: #6AA47C; --sage-light: #DFF0E3;
+  --mauve: #7A6AA4; --mauve-light: #E8E4F5;
+  --rose: #A46A6A; --rose-light: #F5E0E0;
+  --slate: #6A8FA4; --slate-light: #DDE9F0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 0 0 80px; }
+.header { background: var(--color-text-primary); color: var(--color-background-primary); padding: 20px 16px 14px; }
+.header-tag { font-size: 10px; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+.header h1 { font-size: 20px; font-weight: 500; }
+.header-sub { font-size: 11px; color: #888; letter-spacing: .08em; margin-top: 4px; }
+
+.day-tabs { display: flex; background: var(--color-text-primary); border-top: 0.5px solid #333; overflow-x: auto; }
+.day-tab { flex: 1; min-width: 72px; padding: 10px 6px; border: none; cursor: pointer; background: transparent; border-bottom: 2.5px solid transparent; transition: all .2s; }
+.day-tab .tab-day { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #555; }
+.day-tab .tab-focus { font-size: 10px; color: #888; margin-top: 2px; font-style: italic; }
+.day-tab.active .tab-day { color: var(--acc); }
+.day-tab.active .tab-focus { color: var(--color-background-primary); }
+.day-tab.active { border-bottom-color: var(--acc); }
+
+.day-content { padding: 18px 14px 0; }
+.day-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.day-tag { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 4px; }
+.day-title { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.progress-badge { text-align: right; }
+.progress-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.progress-label { font-size: 9px; letter-spacing: .1em; color: var(--color-text-secondary); }
+.progress-bar { height: 3px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 18px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width .4s ease; }
+
+.ex-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 13px 14px 13px 18px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; transition: opacity .2s, border-color .2s; position: relative; overflow: hidden; }
+.ex-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cat-c); border-radius: 3px 0 0 3px; }
+.ex-card.done { opacity: .6; }
+.ex-check { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; transition: all .2s; }
+.ex-card.done .ex-check { background: var(--acc); border-color: var(--acc); }
+.ex-check i { font-size: 13px; color: white; display: none; }
+.ex-card.done .ex-check i { display: block; }
+.ex-body { flex: 1; }
+.ex-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.ex-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.ex-card.done .ex-name { text-decoration: line-through; color: var(--color-text-secondary); }
+.cat-pill { font-size: 9px; padding: 2px 7px; border-radius: 20px; letter-spacing: .09em; text-transform: uppercase; background: var(--cat-bg); color: var(--cat-c); }
+.ex-sets { font-size: 12px; font-weight: 500; color: var(--acc); }
+.ex-note { font-size: 11px; color: var(--color-text-secondary); font-style: italic; margin-top: 2px; }
+
+.rest-bar { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+.rest-timer { font-size: 28px; font-weight: 500; color: var(--color-text-primary); min-width: 54px; }
+.rest-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.rest-btns { display: flex; gap: 6px; margin-top: 2px; }
+.rest-btn { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; cursor: pointer; color: var(--color-text-primary); }
+.rest-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+
+.section-label { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 10px; }
+
+.week-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-bottom: 18px; }
+.week-cell { padding: 8px 2px; border-radius: 7px; text-align: center; background: var(--color-background-secondary); }
+.week-cell.strength { background: var(--color-text-primary); }
+.week-cell.cardio { background: #1a2e20; }
+.week-cell.rest { background: var(--color-background-secondary); }
+.week-day { font-size: 8px; letter-spacing: .1em; color: #666; margin-bottom: 2px; }
+.week-cell.strength .week-day { color: var(--gold); }
+.week-cell.cardio .week-day { color: var(--sage); }
+.week-label { font-size: 9px; color: var(--color-text-secondary); }
+.week-cell.strength .week-label { color: #fff; }
+.week-cell.cardio .week-label { color: #8dc; }
+
+.tip-row { display: flex; gap: 10px; padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: flex-start; }
+.tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.tip-text { font-size: 12px; color: var(--color-text-secondary); font-style: italic; line-height: 1.5; }
+
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); display: flex; padding: 8px 0 12px; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: transparent; cursor: pointer; padding: 4px; }
+.nav-btn i { font-size: 20px; color: var(--color-text-secondary); }
+.nav-btn span { font-size: 9px; letter-spacing: .08em; color: var(--color-text-secondary); text-transform: uppercase; }
+.nav-btn.active i, .nav-btn.active span { color: var(--gold); }
+
+.view { display: none; }
+.view.active { display: block; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-tag">Targeted Strength Programme</div>
+    <h1>Arms · Shoulders · Legs</h1>
+    <div class="header-sub">3–4 days gym · fits with running & spin</div>
+  </div>
+
+  <div id="view-train" class="view active">
+    <div class="day-tabs" id="dayTabs"></div>
+    <div id="dayContent" class="day-content"></div>
+  </div>
+
+  <div id="view-overview" class="view">
+    <div style="padding: 18px 14px 0;">
+      <div class="section-label" style="margin-bottom:10px;">Sample week structure</div>
+      <div class="week-grid">
+        <div class="week-cell strength"><div class="week-day">MON</div><div class="week-label">Day 1</div></div>
+        <div class="week-cell cardio"><div class="week-day">TUE</div><div class="week-label">Run/Spin</div></div>
+        <div class="week-cell strength"><div class="week-day">WED</div><div class="week-label">Day 2</div></div>
+        <div class="week-cell rest"><div class="week-day">THU</div><div class="week-label">Rest</div></div>
+        <div class="week-cell strength"><div class="week-day">FRI</div><div class="week-label">Day 3</div></div>
+        <div class="week-cell strength"><div class="week-day">SAT</div><div class="week-label">Day 4</div></div>
+        <div class="week-cell cardio"><div class="week-day">SUN</div><div class="week-label">Run/Spin</div></div>
+      </div>
+      <div class="section-label">Programme notes</div>
+      <div id="tipsList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navTrain" onclick="switchView('train')">
+      <i class="ti ti-barbell" aria-hidden="true"></i><span>Train</span>
+    </button>
+    <button class="nav-btn" id="navOverview" onclick="switchView('overview')">
+      <i class="ti ti-calendar" aria-hidden="true"></i><span>Overview</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const DAYS = [
+  { id:1, label:'Day 1', focus:'Shoulders + Arms', tag:'UPPER PUSH', acc:'#C4956A',
+    exercises:[
+      {n:'Arnold Press',              s:'4 × 10',    note:'All 3 delt heads, full ROM',              cat:'shoulders'},
+      {n:'Lateral Raises',            s:'3 × 15',    note:'Slow eccentric — feel the burn',          cat:'shoulders'},
+      {n:'Overhead Tricep Extension', s:'3 × 12',    note:'Long head stretch — tightens back of arm',cat:'arms'},
+      {n:'Diamond Push-ups',          s:'3 × 12–15', note:'To failure last set',                     cat:'arms'},
+      {n:'Hammer Curls',              s:'3 × 12',    note:'Neutral grip — builds lift under bicep',  cat:'arms'},
+      {n:'Face Pulls',                s:'3 × 15',    note:'Cable or band — posture finish',          cat:'shoulders'},
+    ]},
+  { id:2, label:'Day 2', focus:'Glutes + Quads', tag:'LOWER A', acc:'#6AA47C',
+    exercises:[
+      {n:'Hip Thrusts',                  s:'4 × 12',     note:'Drive through heels, full squeeze at top',cat:'glutes'},
+      {n:'Bulgarian Split Squats',       s:'3 × 10 each',note:'Front foot forward = more glute',         cat:'legs'},
+      {n:'Heels-Elevated Goblet Squats', s:'3 × 15',     note:'Plate under heels if no wedge',           cat:'legs'},
+      {n:'Glute Kickbacks (45°)',         s:'3 × 15 each',note:'Side glute roundness',                    cat:'glutes'},
+      {n:'Walking Lunges',               s:'3 × 20 steps',note:'Weighted — endurance + lean tone',        cat:'legs'},
+    ]},
+  { id:3, label:'Day 3', focus:'Back + Rear Delts', tag:'UPPER PULL', acc:'#7A6AA4',
+    exercises:[
+      {n:'Romanian Deadlifts',     s:'4 × 10',    note:'Hinge deep — hamstring tie-in focus', cat:'back'},
+      {n:'Rear Delt Flyes',        s:'3 × 15',    note:'Light weight, feel the squeeze',      cat:'shoulders'},
+      {n:'Overhead Press (DB)',    s:'3 × 10',    note:'Foundational shoulder shelf builder', cat:'shoulders'},
+      {n:'Leaning Lateral Raises', s:'3 × 12',    note:'Constant tension on side delt',       cat:'shoulders'},
+      {n:'Bench Dips',             s:'3 × 15–20', note:'High rep burn — add weight when easy',cat:'arms'},
+      {n:'Plank Ups',              s:'3 × 10',    note:'Arm density + core, controlled pace', cat:'arms'},
+    ]},
+  { id:4, label:'Day 4', focus:'Hamstrings + Full Legs', tag:'LOWER B', acc:'#A46A6A',
+    exercises:[
+      {n:'Narrow Stance Squats',    s:'4 × 12',     note:'Outer quad sweep — bar or goblet',          cat:'legs'},
+      {n:'Hip Thrusts (pause rep)', s:'3 × 10',     note:'2-sec hold at top for glute activation',   cat:'glutes'},
+      {n:'Romanian Deadlifts',      s:'3 × 12',     note:'Single-leg option for imbalance work',      cat:'back'},
+      {n:'Tricep Kickbacks',        s:'3 × 15',     note:'Sharp focus on closing the muscle',         cat:'arms'},
+      {n:'Glute Kickbacks (45°)',    s:'3 × 15 each',note:'Finisher — feel the outer glute',           cat:'glutes'},
+      {n:'Walking Lunges',          s:'2 × 20 steps',note:'Bodyweight or light — endurance finish',   cat:'legs'},
+    ]},
+];
+
+const TIPS = [
+  ['⚡','Rest 60–90s between sets for tone — shorter rest = more metabolic stress'],
+  ['📈','Progressive overload: add 0.5–1 kg every 2 weeks to keep adapting'],
+  ['🏃','Pair with running/spin on off days — strength 3–4×, cardio fills the rest'],
+  ['🍽️','Protein 1.6–2 g per kg bodyweight supports muscle definition alongside training'],
+];
+
+const CAT = {
+  shoulders:{c:'#7A6AA4',bg:'#EDE9F8'},
+  arms:      {c:'#C4956A',bg:'#F8EEE3'},
+  glutes:    {c:'#6AA47C',bg:'#E3F5E8'},
+  legs:      {c:'#6A8FA4',bg:'#E3EEF5'},
+  back:      {c:'#A46A6A',bg:'#F5E3E3'},
+};
+
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem('sp_checked') || '{}'); } catch(e){}
+
+let restSecs = 90, restRunning = false, restLeft = 90, restInt;
+let activeDay = 0;
+
+function saveChecked(){ try{localStorage.setItem('sp_checked', JSON.stringify(checked));}catch(e){} }
+
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active', el.id==='view-'+v));
+  document.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.toggle('active', btn.id==='nav'+v.charAt(0).toUpperCase()+v.slice(1)));
+}
+
+function setRestTimer(s){ restSecs=s; restLeft=s; clearInterval(restInt); restRunning=false; renderRest(); }
+function toggleRest(){
+  if(restRunning){ clearInterval(restInt); restRunning=false; renderRest(); return; }
+  if(restLeft<=0){ restLeft=restSecs; }
+  restRunning=true;
+  restInt=setInterval(()=>{
+    restLeft--;
+    if(restLeft<=0){ clearInterval(restInt); restRunning=false; restLeft=0; }
+    renderRest();
+  },1000);
+  renderRest();
+}
+function renderRest(){
+  const el=document.getElementById('restTimer');
+  if(!el) return;
+  const m=Math.floor(restLeft/60), s=restLeft%60;
+  el.textContent = m+':'+(s<10?'0':'')+s;
+  [60,90,120].forEach(v=>{
+    const b=document.getElementById('rb'+v);
+    if(b) b.classList.toggle('active',restSecs===v);
+  });
+  const btn=document.getElementById('restToggle');
+  if(btn){ btn.querySelector('i').className='ti '+(restRunning?'ti-player-pause':'ti-player-play'); }
+}
+
+function renderTabs(){
+  const el=document.getElementById('dayTabs');
+  el.innerHTML=DAYS.map((d,i)=>`
+    <button class="day-tab ${i===activeDay?'active':''}" style="--acc:${d.acc}" onclick="setDay(${i})">
+      <div class="tab-day">${d.label}</div>
+      <div class="tab-focus">${d.focus.split(' + ')[0]}</div>
+    </button>`).join('');
+}
+
+function setDay(i){ activeDay=i; renderTabs(); renderDay(); }
+
+function renderDay(){
+  const d=DAYS[activeDay];
+  const done=d.exercises.filter((_,i)=>checked[`${d.id}-${i}`]).length;
+  const pct=Math.round(done/d.exercises.length*100);
+  document.getElementById('dayContent').innerHTML=`
+    <div class="day-header">
+      <div>
+        <div class="day-tag" style="color:${d.acc}">${d.tag}</div>
+        <div class="day-title">${d.focus}</div>
+      </div>
+      <div class="progress-badge">
+        <div class="progress-num" style="color:${done===d.exercises.length?d.acc:'var(--color-text-primary)'}">${done}/${d.exercises.length}</div>
+        <div class="progress-label">DONE</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${d.acc}"></div></div>
+
+    <div class="rest-bar">
+      <div>
+        <div class="rest-label">Rest timer</div>
+        <div class="rest-btns">
+          ${[60,90,120].map(v=>`<button class="rest-btn ${restSecs===v?'active':''}" id="rb${v}" onclick="setRestTimer(${v})">${v}s</button>`).join('')}
+        </div>
+      </div>
+      <div id="restTimer" class="rest-timer" style="cursor:pointer" onclick="toggleRest()">1:30</div>
+      <button id="restToggle" onclick="toggleRest()" style="background:transparent;border:none;cursor:pointer;padding:4px;">
+        <i class="ti ti-player-play" style="font-size:22px;color:var(--color-text-primary)"></i>
+      </button>
+    </div>
+
+    ${d.exercises.map((ex,i)=>{
+      const k=`${d.id}-${i}`, isDone=!!checked[k], cat=CAT[ex.cat]||CAT.arms;
+      return `<div class="ex-card ${isDone?'done':''}" style="--acc:${d.acc};--cat-c:${cat.c};--cat-bg:${cat.bg}" onclick="toggleEx('${k}',${activeDay})">
+        <div class="ex-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <div class="ex-body">
+          <div class="ex-name-row">
+            <span class="ex-name">${ex.n}</span>
+            <span class="cat-pill">${ex.cat}</span>
+          </div>
+          <div class="ex-sets">${ex.s}</div>
+          <div class="ex-note">${ex.note}</div>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+  renderRest();
+}
+
+function toggleEx(k, dayIdx){
+  checked[k]=!checked[k];
+  saveChecked();
+  renderDay();
+}
+
+function renderTips(){
+  document.getElementById('tipsList').innerHTML=TIPS.map(([icon,text])=>`
+    <div class="tip-row"><span class="tip-icon">${icon}</span><span class="tip-text">${text}</span></div>`).join('');
+}
+
+renderTabs(); renderDay(); renderTips();
+</script>
